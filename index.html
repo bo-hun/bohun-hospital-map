@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="국가유공자 위탁병원을 지역과 진료과목으로 찾고, 전화와 길찾기를 바로 할 수 있는 안내 페이지">
+<style>:root{color-scheme:light dark}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>위탁병원 찾기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for elderly veterans and the people who help them
+   IDEA hospital wayfinding signage: big plain panels, one action per button
+   PICTURE the hospital list itself, drawn as large sign-like cards with call and route buttons
+   COLOUR white ground, deep green band #0c5a45, signal yellow #ffcf33, near-black ink
+   TYPE Noto Sans KR 900 for titles + Noto Sans KR 500 for text
+   LAYOUT one column up to 760px on every screen; steps stack top to bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#111614,#eef3f1);--soft:light-dark(#46524d,#aebbb6);--line:light-dark(#cfd9d5,#2c3935);--card:light-dark(#f3f7f5,#16201d);--green:#0c5a45;--green2:light-dark(#0c5a45,#5fd3aa);--yellow:#ffcf33;--yink:#1b1600;--fs:20px;--sea:light-dark(#bcd9ea,#10212c);--land:light-dark(#f6f3ea,#1c2420);--bdr:light-dark(#8a8f7f,#6f7d74);--bdr2:light-dark(#cfcbbd,#34413a);--road:light-dark(#e8913a,#b8742f);--lbl:light-dark(#2b2f2a,#dfe6e2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.4rem);padding-bottom:1.3rem}
+h1{font-weight:900;font-size:clamp(2rem,7vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 .35rem}
+header p{margin:0;font-size:1rem;opacity:.95}
+.fsz{display:flex;gap:.4rem;align-items:center;margin-top:.9rem;flex-wrap:wrap}
+.fsz span{font-size:.85rem}
+.fsz button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:10px;min-height:44px;padding:0 .8rem;font:700 .85rem "Noto Sans KR",sans-serif;cursor:pointer}
+.fsz button[aria-pressed=true]{background:#fff;color:var(--green)}
+.notice{background:var(--yellow);color:var(--yink);font-weight:700;padding:.8rem 0;font-size:.95rem}
+.notice .wrap{display:flex;gap:.6rem;align-items:flex-start}
+.notice svg{flex:none;margin-top:.2rem}
+section{padding:1.3rem 0 .4rem}
+h2{font-size:1.3rem;font-weight:900;margin:0 0 .7rem;letter-spacing:-.01em}
+.big{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.6rem;border-radius:14px;border:0;font:900 1.15rem "Noto Sans KR",sans-serif;cursor:pointer;text-decoration:none}
+.near{background:var(--green);color:#fff}
+.near:active,.big:active{transform:translateY(1px)}
+.msg{margin:.6rem 0 0;color:var(--soft);font-size:.9rem}
+.msg:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pick{min-height:3.3rem;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 1.05rem "Noto Sans KR",sans-serif;cursor:pointer;padding:.3rem .2rem;line-height:1.2}
+.pick small{display:block;font-weight:500;font-size:.72rem;color:var(--soft)}
+.pick[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.pick[aria-pressed=true] small{color:#dfeee8}
+.pick:focus-visible,.big:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.again{margin-top:.7rem;background:transparent;border:2px dashed var(--line);color:var(--ink);font-weight:700;font-size:1rem}
+form{display:flex;gap:.5rem}
+input[type=search]{flex:1;min-height:3.3rem;border:2px solid var(--line);border-radius:12px;padding:0 .8rem;font:500 1rem "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+form button{flex:none;min-height:3.3rem;padding:0 1.1rem;border-radius:12px;border:0;background:var(--green);color:#fff;font:700 1rem "Noto Sans KR",sans-serif;cursor:pointer}
+.divider{border:0;border-top:2px solid var(--line);margin:1.2rem 0 0}
+#res{scroll-margin-top:8px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.home{background:transparent;border:2px solid var(--line);border-radius:10px;min-height:44px;padding:0 .8rem;font:700 .9rem "Noto Sans KR",sans-serif;color:var(--ink);cursor:pointer}
+.label{font-weight:700;font-size:.95rem;margin:.4rem 0 .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 .95rem "Noto Sans KR",sans-serif;padding:0 .9rem;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{margin-top:.8rem}
+summary{cursor:pointer;font-weight:700;font-size:.95rem;color:var(--soft);min-height:44px;display:flex;align-items:center}
+.list{display:grid;gap:.9rem;margin-top:1rem}
+.card{border:2px solid var(--line);border-left:8px solid var(--green2);border-radius:14px;padding:1rem 1rem 1.05rem;background:var(--card)}
+.card h3{font-size:1.3rem;font-weight:900;margin:0;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.meta{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.35rem 0 .5rem}
+.tag{font-size:.8rem;font-weight:700;border:1.5px solid var(--soft);color:var(--soft);border-radius:6px;padding:0 .4rem}
+.dist{font-size:.9rem;font-weight:900;color:var(--green2)}
+.addr{margin:0 0 .6rem;font-size:1rem}
+.dept{margin:0 0 .6rem;font-size:.95rem}
+.dept b{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem}
+.dept em{font-style:normal;background:var(--yellow);color:var(--yink);padding:0 .25rem;border-radius:4px}
+.note{color:var(--soft);font-size:.85rem}
+.bus{margin:0 0 .7rem;font-size:.9rem;color:var(--soft)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}
+.call{background:var(--yellow);color:var(--yink);flex-direction:column;gap:0;line-height:1.2}
+.call span{font-size:.85rem;font-weight:700;white-space:nowrap}
+.way{background:var(--green);color:#fff}
+.alt{display:inline-flex;align-items:center;min-height:44px;margin-top:.2rem;font-size:.9rem;font-weight:700;color:var(--green2)}
+.empty{padding:1.2rem;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--soft)}
+footer{margin-top:2rem;padding:1.2rem 0 calc(1.5rem + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);color:var(--soft);font-size:.8rem}
+footer p{margin:.2rem 0}
+#mapBox{scroll-margin-top:8px}
+#map{height:min(68vh,580px);border-radius:14px;border:2px solid var(--line);background:var(--sea);z-index:0}
+.lb{background:none;border:0;white-space:nowrap;font:700 13px "Noto Sans KR",sans-serif;color:var(--lbl);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 2px var(--land);transform:translate(-50%,-50%);pointer-events:none}
+.lb.big{font-size:16px;font-weight:900}
+.leaflet-container{font:500 .85rem "Noto Sans KR",sans-serif}
+.leaflet-control-zoom a{width:48px!important;height:48px!important;line-height:46px!important;font-size:26px!important}
+.leaflet-popup-content{font:700 1rem "Noto Sans KR",sans-serif;margin:10px 14px}
+.maphint{margin:.5rem 0 0;font-size:.9rem;color:var(--soft)}
+.warn{margin:.3rem 0 0;font-size:.8rem;color:var(--soft)}
+#mapCard{margin-top:.8rem}
+.head .btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.toMap{background:var(--green);color:#fff;border-color:var(--green)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<style id="leaflet-css">
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: none;
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: none;
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: none;
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+</style>
+
+<header><div class="wrap">
+  <h1>위탁병원 찾기</h1>
+  <p>국가유공자 위탁병원 <b id="total">1,147</b>곳 · 2026년 11월 1일 명단</p>
+  <div class="fsz" role="group" aria-label="글씨 크기"><span>글씨 크기</span>
+    <button data-fs="20px">보통</button><button data-fs="24px">크게</button><button data-fs="28px">아주 크게</button>
+  </div>
+</div></header>
+<div class="notice"><div class="wrap">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1b1600"/><rect x="10.6" y="5.5" width="2.8" height="8.5" rx="1.2" fill="#ffcf33"/><circle cx="12" cy="17.6" r="1.7" fill="#ffcf33"/></svg>
+  <div>가시기 전에 꼭 병원에 <u>전화로 진료 가능 여부</u>를, 보훈관서에 <u>이용 대상 여부</u>를 확인해 주세요.</div>
+</div></div>
+
+<main class="wrap">
+  <section>
+    <button class="big near" id="allMap" type="button">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="#ffcf33"/><circle cx="12" cy="9" r="2.6" fill="#0c5a45"/></svg>
+      지도에서 모든 병원 보기</button>
+    <div id="againBox"></div>
+  </section>
+
+  <div id="mapTop" hidden></div>
+  <section id="mapBox" hidden>
+    <div class="head"><h2 id="mapTitle">지도</h2><button class="home" id="mapClose" type="button">지도 닫기</button></div>
+    <div id="map" role="application" aria-label="위탁병원 지도"></div>
+    <p class="maphint">손가락 두 개로 벌리거나 + 버튼을 누르면 크게 보여요. 병원 표시를 누르면 병원 정보가 아래에 나와요.</p>
+    <p class="warn" id="tileWarn" hidden>골목길·건물까지 나오는 상세 지도는 공개 주소에 올리면 함께 보여요.</p>
+    <div id="mapCard"></div>
+  </section>
+
+  <section>
+    <h2>또는 사시는 지역을 누르세요</h2>
+    <div class="grid" id="sido"><p class="note" id="load">병원 자료를 불러오는 중이에요…</p></div>
+  </section>
+
+  <section id="sggBox" hidden>
+    <h2 id="sggTitle">시·군·구를 누르세요</h2>
+    <div class="grid" id="sgg"></div>
+  </section>
+
+  <section>
+    <h2>병원 이름으로 찾기</h2>
+    <form id="sf" role="search"><input id="q" type="search" placeholder="예: 보훈, 연세내과" autocomplete="off" aria-label="병원 이름"><button>찾기</button></form>
+  </section>
+
+  <hr class="divider">
+  <section id="res" hidden>
+    <div class="head"><h2 id="resTitle"></h2><div class="btns"><button class="home toMap" id="toMap" type="button">지도로 보기</button><button class="home" id="home" type="button">처음으로</button></div></div>
+    <p class="label" id="deptLabel">어느 과에 가세요?</p>
+    <div class="chips" id="depts"></div>
+    <details id="typeBox"><summary>병원 종류로 고르기 (의원·병원·종합병원 등)</summary><div class="chips" id="types"></div></details>
+    <div class="list" id="list"></div>
+    <details id="unkBox" hidden><summary id="unkSum"></summary><div class="list" id="unk"></div></details>
+  </section>
+
+  <footer>
+    <p>자료: 국가보훈부 위탁병원 명단(2026.11.1. 기준), 건강보험심사평가원 전국 병의원 현황(2026.9.)</p>
+    <p>진료과목은 병원 사정에 따라 바뀔 수 있어요. 정확한 내용은 병원에 전화로 확인해 주세요. 이 페이지는 공식 서비스가 아닌 안내용 페이지입니다.</p>
+  </footer>
+</main>
+
+<script src="leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIDO=['서울','경기','인천','강원','충북','충남','대전','세종','전북','전남','광주','경북','경남','대구','울산','부산','제주'];
+const TORD={'상급종합':0,'종합병원':1,'병원':2,'의원':3,'요양병원':4};
+const DORD=['내과','가정의학과','정형외과','신경과','신경외과','재활의학과','마취통증의학과','안과','이비인후과','비뇨의학과','피부과','치과','한방','외과','심장혈관흉부외과','정신건강의학과','산부인과','소아청소년과','성형외과','응급의학과','방사선종양학과'];
+const DLABEL={'한방':'한방(한의과)','마취통증의학과':'통증의학과'};
+const st={s:null,g:null,d:null,t:null,q:'',near:null};
+let H=[];
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function setFs(v){document.documentElement.style.setProperty('--fs',v);document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===v));ls.set('fs',v)}
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>setFs(b.dataset.fs));
+setFs(ls.get('fs')||'20px');
+
+fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{H=d;init()}).catch(()=>{$('#load').textContent='병원 자료를 불러오지 못했어요. 화면을 새로고침 해주세요.'});
+
+function init(){
+  $('#total').textContent=H.length.toLocaleString();
+  const c={};H.forEach(h=>c[h.s]=(c[h.s]||0)+1);
+  $('#sido').innerHTML=SIDO.filter(s=>c[s]).map(s=>`<button class="pick" data-s="${esc(s)}" aria-pressed="false">${esc(s)}<small>${c[s]}곳</small></button>`).join('');
+  $('#sido').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickSido(b.dataset.s)};
+  const last=ls.get('last');
+  if(last){try{const L=JSON.parse(last);if(L.s){$('#againBox').innerHTML=`<button class="big again" type="button">지난번에 본 <b>${esc(L.s+' '+(L.g||''))}</b> 다시 보기</button>`;$('#againBox button').onclick=()=>{pickSido(L.s,true);if(L.g)pickSgg(L.g)}}}catch(e){}}
+}
+function mark(box,attr,val){document.querySelectorAll(`${box} [${attr}]`).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute(attr)===val))}
+function pickSido(s,quiet){
+  Object.assign(st,{s,g:null,d:null,t:null,q:'',near:null});$('#q').value='';
+  mark('#sido','data-s',s);
+  const c={};H.filter(h=>h.s===s).forEach(h=>{const g=h.g||s;c[g]=(c[g]||0)+1});
+  const gs=Object.keys(c).sort((a,b)=>a.localeCompare(b,'ko'));
+  if(gs.length<=1){$('#sggBox').hidden=true;showResults();return}
+  $('#sggTitle').textContent=s+'에서 시·군·구를 누르세요';
+  $('#sgg').innerHTML=`<button class="pick" data-g="" aria-pressed="false">전체<small>${gs.reduce((a,g)=>a+c[g],0)}곳</small></button>`+gs.map(g=>`<button class="pick" data-g="${esc(g)}" aria-pressed="false">${esc(g)}<small>${c[g]}곳</small></button>`).join('');
+  $('#sgg').onclick=e=>{const b=e.target.closest('[data-g]');if(b)pickSgg(b.dataset.g)};
+  $('#sggBox').hidden=false;$('#res').hidden=true;
+  if(mapOn){placeMap(false);const SL=H.filter(h=>h.s===s);showMap(SL,s+' 위탁병원 '+SL.length+'곳',false)}
+  if(!quiet)$('#sggBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function pickSgg(g){st.g=g;st.d=null;st.t=null;st.more=false;mark('#sgg','data-g',g);ls.set('last',JSON.stringify({s:st.s,g}));showResults()}
+
+let map=null,layer=null,cur=[],selM=null;
+const rz=()=>{const z=map&&map._loaded?map.getZoom():7;return z<8?4.5:z<10?6:z<13?8:10};
+function cv(n){const e=document.createElement('i');e.style.color=`var(${n})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}
+function drawBase(){
+  map.createPane('base').style.zIndex=150;
+  const lp=map.createPane('lbl');lp.style.zIndex=160;lp.style.pointerEvents='none';
+  const R=L.canvas({pane:'base',padding:.3});
+  fetch('base.json').then(r=>r.json()).then(B=>{
+    const mp=c=>({type:'Feature',geometry:{type:'MultiPolygon',coordinates:c.flat(1)}});
+    L.geoJSON(mp(B.muni),{pane:'base',renderer:R,interactive:false,style:{color:cv('--bdr2'),weight:1,fillColor:cv('--land'),fillOpacity:1}}).addTo(map);
+    B.roads.forEach(([e,l])=>L.polyline(l,{pane:'base',renderer:R,interactive:false,color:cv('--road'),weight:e?3:2,opacity:.85}).addTo(map));
+    L.geoJSON(mp(B.prov),{pane:'base',renderer:R,interactive:false,style:{color:cv('--bdr'),weight:2,fill:false}}).addTo(map);
+    const mk=(a,big)=>L.layerGroup(a.map(([n,y,x])=>L.marker([y,x],{pane:'lbl',interactive:false,keyboard:false,icon:L.divIcon({className:'lb'+(big?' big':''),html:esc(big?n:n.replace(/^[가-힣]+시([가-힣]+구)$/,'$1')),iconSize:null})})));
+    const P=mk(B.pl,true),M=mk(B.ml,false);
+    const sw=()=>{const z=map.getZoom();if(z<9){map.removeLayer(M);P.addTo(map)}else{map.removeLayer(P);M.addTo(map)}};
+    map.on('zoomend',sw);sw();
+  }).catch(()=>{});
+}
+let mapOn=false;
+function placeMap(inRes){const box=$('#mapBox');if(inRes)$('#res').insertBefore(box,$('#deptLabel'));else $('#mapTop').after(box);$('#mapTitle').hidden=inRes}
+const KAKAO_KEY='1c000386a912c6823a19ef39cee3bff5';
+let engine=null,engineP=null;
+function pickEngine(){
+  if(engine)return Promise.resolve(engine);
+  if(engineP)return engineP;
+  return engineP=new Promise(res=>{
+    let done=false;const fin=v=>{if(done)return;done=true;engine=v;res(v)};
+    if(!KAKAO_KEY){fin('leaflet');return}
+    const sc=document.createElement('script');
+    sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false&libraries=clusterer';
+    sc.onload=()=>{try{kakao.maps.load(()=>fin(kakao.maps.Map?'kakao':'leaflet'))}catch(e){fin('leaflet')}};
+    sc.onerror=()=>fin('leaflet');
+    setTimeout(()=>fin('leaflet'),5000);
+    document.head.appendChild(sc);
+  });
+}
+function showMap(list,title,scroll=true){
+  const box=$('#mapBox');box.hidden=false;$('#mapTitle').textContent=title;$('#mapCard').innerHTML='';
+  const pts=list.filter(h=>h.y);
+  if(scroll)box.scrollIntoView({behavior:'smooth',block:'start'});
+  pickEngine().then(e=>e==='kakao'?kkRender(pts):lfRender(pts));
+}
+let km=null,kcl=null,kInfo=null,kMarks=[];
+function kkRender(pts){
+  const K=kakao.maps;$('#tileWarn').hidden=true;
+  if(!km){
+    km=new K.Map($('#map'),{center:new K.LatLng(36,127.8),level:13});
+    km.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+    kcl=K.MarkerClusterer?new K.MarkerClusterer({map:km,averageCenter:true,minLevel:10,gridSize:60}):null;
+    kInfo=new K.InfoWindow({removable:false});
+  }
+  if(kcl)kcl.clear();kMarks.forEach(m=>m.setMap(null));kInfo.close();
+  kMarks=pts.map(h=>{const m=new K.Marker({position:new K.LatLng(h.y,h.x),title:h.n});
+    K.event.addListener(m,'click',()=>{kInfo.setContent('<div style="padding:6px 10px;font:700 15px sans-serif;white-space:nowrap;color:#111">'+esc(h.n)+'</div>');kInfo.open(km,m);$('#mapCard').innerHTML=card(h)});
+    return m});
+  if(kcl)kcl.addMarkers(kMarks);else kMarks.forEach(m=>m.setMap(km));
+  setTimeout(()=>{km.relayout();
+    if(pts.length>1){const bd=new K.LatLngBounds();pts.forEach(h=>bd.extend(new K.LatLng(h.y,h.x)));km.setBounds(bd,40,40,40,40);if(km.getLevel()<4)km.setLevel(4)}
+    else if(pts.length===1){km.setCenter(new K.LatLng(pts[0].y,pts[0].x));km.setLevel(4)}
+    else{km.setCenter(new K.LatLng(36,127.8));km.setLevel(13)}},80);
+}
+function lfRender(pts){
+  if(!window.L){$('#map').innerHTML='<p class="empty">지도를 불러오지 못했어요. 새로고침 해주세요.</p>';return}
+  if(!map){
+    map=L.map('map',{center:[36.0,127.8],zoom:7,preferCanvas:true,renderer:L.canvas({tolerance:10}),minZoom:6,maxZoom:18,zoomSnap:.5});
+    const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    let bad=0,good=0;tl.on('tileerror',()=>{bad++;if(bad>3&&!good)$('#tileWarn').hidden=false});tl.on('tileload',()=>{good++;$('#tileWarn').hidden=true});
+    layer=L.layerGroup().addTo(map);
+    drawBase();
+    map.on('zoomend',()=>{const r=rz();layer.eachLayer(m=>{if(m!==selM)m.setRadius(r)})});
+  }
+  layer.clearLayers();let sel=null;selM=null;
+  pts.forEach(h=>{const m=L.circleMarker([h.y,h.x],{radius:rz(),color:'#0c5a45',weight:2.5,fillColor:'#ffcf33',fillOpacity:1});
+    m.on('click',()=>{if(sel)sel.setStyle({fillColor:'#ffcf33',radius:rz()});m.setStyle({fillColor:'#e4002b',radius:12});sel=m;selM=m;
+      m.bindPopup(esc(h.n),{autoPan:false}).openPopup();$('#mapCard').innerHTML=card(h)});
+    m.addTo(layer)});
+  setTimeout(()=>{map.invalidateSize();
+    if(pts.length>1)map.fitBounds(L.latLngBounds(pts.map(h=>[h.y,h.x])),{padding:[24,24],maxZoom:12});
+    else if(pts.length===1)map.setView([pts[0].y,pts[0].x],13);
+    else map.setView([36.0,127.8],7)},60);
+}
+$('#allMap').onclick=()=>{mapOn=true;placeMap(false);$('#toMap').hidden=true;showMap(H,'전국 위탁병원 '+H.filter(h=>h.y).length.toLocaleString()+'곳')};
+$('#mapClose').onclick=()=>{mapOn=false;$('#mapBox').hidden=true;$('#toMap').hidden=!cur.some(h=>h.y)};
+$('#toMap').onclick=()=>{mapOn=true;placeMap(true);$('#toMap').hidden=true;showMap(cur,$('#resTitle').textContent)};
+$('#sf').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;Object.assign(st,{q,s:null,g:null,d:null,t:null,near:null});mark('#sido','data-s','');$('#sggBox').hidden=true;showResults()};
+$('#home').onclick=()=>{mapOn=false;$('#mapBox').hidden=true;Object.assign(st,{s:null,g:null,d:null,t:null,q:'',near:null});$('#q').value='';mark('#sido','data-s','');$('#sggBox').hidden=true;$('#res').hidden=true;window.scrollTo({top:0,behavior:'smooth'})};
+
+function base(){
+  if(st.q){const q=st.q.replace(/\s/g,'');return H.filter(h=>h.n.replace(/\s/g,'').includes(q))}
+  return H.filter(h=>h.s===st.s&&(!st.g||(h.g||st.s)===st.g))
+}
+function showResults(){
+  const b=base();
+  $('#resTitle').textContent=st.q?`"${st.q}" 찾은 결과 ${b.length}곳`:`${st.s} ${st.g||'전체'} 위탁병원 ${b.length}곳`;
+  const dc={};b.forEach(h=>(h.d||[]).forEach(d=>dc[d]=(dc[d]||0)+1));
+  const ds=Object.keys(dc).sort((a,b)=>(DORD.indexOf(a)+99)%99-(DORD.indexOf(b)+99)%99||dc[b]-dc[a]);
+  const many=ds.length>11&&!st.more&&ds.indexOf(st.d)<10;
+  const shown=many?ds.slice(0,10):ds;
+  $('#depts').innerHTML=`<button class="chip" data-d="" aria-pressed="${!st.d}">전체 보기</button>`+shown.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${st.d===d}">${esc(DLABEL[d]||d)} ${dc[d]}</button>`).join('')+(many?`<button class="chip" data-more="1" aria-pressed="false">다른 과 더 보기 +${ds.length-10}</button>`:'');
+  $('#depts').onclick=e=>{if(e.target.closest('[data-more]')){st.more=true;showResults();return}const x=e.target.closest('[data-d]');if(x){st.d=x.dataset.d||null;showResults()}};
+  const tc={};b.forEach(h=>tc[h.t]=(tc[h.t]||0)+1);
+  $('#types').innerHTML=`<button class="chip" data-t="" aria-pressed="${!st.t}">모든 종류</button>`+Object.keys(tc).sort((a,b)=>(TORD[a]??9)-(TORD[b]??9)).map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${st.t===t}">${esc(t)} ${tc[t]}</button>`).join('');
+  $('#types').onclick=e=>{const x=e.target.closest('[data-t]');if(x){st.t=x.dataset.t||null;showResults()}};
+  let L=b.filter(h=>!st.t||h.t===st.t);
+  L.sort((a,b)=>(TORD[a.t]??9)-(TORD[b.t]??9)||a.n.localeCompare(b.n,'ko'));
+  const show=st.d?L.filter(h=>(h.d||[]).includes(st.d)):L;
+  const unk=st.d?L.filter(h=>h.dk!=='full'&&!(h.d||[]).includes(st.d)):[];
+  cur=show;$('#toMap').hidden=mapOn||!show.some(h=>h.y);
+  $('#list').innerHTML=show.length?show.map(card).join(''):`<div class="empty">조건에 맞는 병원이 없어요.<br>위에서 "전체 보기"를 눌러 보세요.</div>`;
+  $('#unkBox').hidden=!unk.length;$('#unkBox').open=false;
+  $('#unkSum').textContent=`진료과목을 전화로 확인해야 하는 병원 ${unk.length}곳 더 보기`;
+  $('#unk').innerHTML=unk.map(card).join('');
+  const first=$('#res').hidden;$('#res').hidden=false;
+  if(mapOn){placeMap(true);showMap(cur,$('#resTitle').textContent,false)}
+  if(first||!st.d&&!st.t)$('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function card(h){
+  const d=h.d||[];
+  const dept=h.dk==='full'?`<p class="dept"><b>진료과목</b>${d.map(x=>x===st.d?`<em>${esc(DLABEL[x]||x)}</em>`:esc(DLABEL[x]||x)).join(', ')}</p>`
+    :h.dk==='name'?`<p class="dept"><b>진료과목</b>${d.map(x=>x===st.d?`<em>${esc(DLABEL[x]||x)}</em>`:esc(DLABEL[x]||x)).join(', ')} <span class="note">· 다른 과목은 전화로 확인해 주세요</span></p>`
+    :`<p class="dept"><b>진료과목</b><span class="note">전화로 확인해 주세요</span></p>`;
+  const nm=h.n.replace(/,/g,' ');
+  const kakao=h.y?`https://map.kakao.com/link/to/${encodeURIComponent(nm)},${h.y},${h.x}`:`https://map.kakao.com/link/search/${encodeURIComponent(h.a)}`;
+  const naver=`https://map.naver.com/p/search/${encodeURIComponent((h.g||h.s)+' '+h.n)}`;
+  return `<article class="card"><h3>${esc(h.n)}</h3>
+  <div class="meta"><span class="tag">${esc(h.t)}</span>${h.km!=null?`<span class="dist">여기서 약 ${h.km<1?Math.round(h.km*1000)+'m':h.km.toFixed(1)+'km'}</span>`:''}</div>
+  <p class="addr">${esc(h.a)}</p>${dept}
+  ${h.r?`<p class="bus">${h.r.map(esc).join('<br>')}</p>`:''}
+  <div class="acts">${h.pd?`<a class="big call" href="tel:${esc(h.pd)}">전화 걸기<span>${esc(h.p)}</span></a>`:`<span class="big call">전화번호 없음</span>`}
+  <a class="big way" href="${esc(kakao)}" target="_blank" rel="noopener">길찾기</a></div>
+  <a class="alt" href="${esc(naver)}" target="_blank" rel="noopener">네이버지도에서 보기</a></article>`;
+}
+}
+</script>
+
+</body>
+</html>
