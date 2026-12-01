@@ -18,7 +18,7 @@
    COLOUR white ground, deep green band #0c5a45, signal yellow #ffcf33, near-black ink
    TYPE Noto Sans KR 900 for titles + Noto Sans KR 500 for text
    LAYOUT one column up to 760px on every screen; steps stack top to bottom */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#111614,#eef3f1);--soft:light-dark(#46524d,#aebbb6);--line:light-dark(#cfd9d5,#2c3935);--card:light-dark(#f3f7f5,#16201d);--green:#0c5a45;--green2:light-dark(#0c5a45,#5fd3aa);--yellow:#ffcf33;--yink:#1b1600;--fs:20px;--sea:light-dark(#bcd9ea,#10212c);--land:light-dark(#f6f3ea,#1c2420);--bdr:light-dark(#8a8f7f,#6f7d74);--bdr2:light-dark(#cfcbbd,#34413a);--road:light-dark(#e8913a,#b8742f);--lbl:light-dark(#2b2f2a,#dfe6e2)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#111614,#eef3f1);--soft:light-dark(#46524d,#aebbb6);--line:light-dark(#cfd9d5,#2c3935);--card:light-dark(#f3f7f5,#16201d);--green:#0c5a45;--green2:light-dark(#0c5a45,#5fd3aa);--yellow:#ffcf33;--yink:#1b1600;--fs:17px;--sea:light-dark(#bcd9ea,#10212c);--land:light-dark(#f6f3ea,#1c2420);--bdr:light-dark(#8a8f7f,#6f7d74);--bdr2:light-dark(#cfcbbd,#34413a);--road:light-dark(#e8913a,#b8742f);--lbl:light-dark(#2b2f2a,#dfe6e2)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -766,7 +766,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <h1>위탁병원 찾기</h1>
   <p>국가유공자 위탁병원 <b id="total">1,147</b>곳 · 2026년 11월 1일 명단</p>
   <div class="fsz" role="group" aria-label="글씨 크기"><span>글씨 크기</span>
-    <button data-fs="20px">보통</button><button data-fs="24px">크게</button><button data-fs="28px">아주 크게</button>
+    <button data-fs="17px">보통</button><button data-fs="21px">크게</button><button data-fs="26px">아주 크게</button>
   </div>
 </div></header>
 <div class="notice"><div class="wrap">
@@ -785,7 +785,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="mapTop" hidden></div>
   <section id="mapBox" hidden>
     <div class="head"><h2 id="mapTitle">지도</h2><button class="home" id="mapClose" type="button">지도 닫기</button></div>
-    <div id="map" role="application" aria-label="위탁병원 지도"></div>
+    <div id="mapDeptBox"><p class="label">어느 과를 지도에서 볼까요?</p><div class="chips" id="mapDepts"></div></div>
+    <div id="map" role="application" aria-label="위탁병원 지도" style="margin-top:.7rem"></div>
     <p class="maphint">손가락 두 개로 벌리거나 + 버튼을 누르면 크게 보여요. 병원 표시를 누르면 병원 정보가 아래에 나와요.</p>
     <p class="warn" id="tileWarn" hidden>골목길·건물까지 나오는 상세 지도는 공개 주소에 올리면 함께 보여요.</p>
     <div id="mapCard"></div>
@@ -837,7 +838,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 
 function setFs(v){document.documentElement.style.setProperty('--fs',v);document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===v));ls.set('fs',v)}
 document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>setFs(b.dataset.fs));
-setFs(ls.get('fs')||'20px');
+{const v=ls.get('fs');setFs(['17px','21px','26px'].includes(v)?v:'17px')}
 
 fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{H=d;init()}).catch(()=>{$('#load').textContent='병원 자료를 불러오지 못했어요. 화면을 새로고침 해주세요.'});
 
@@ -851,7 +852,7 @@ function init(){
 }
 function mark(box,attr,val){document.querySelectorAll(`${box} [${attr}]`).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute(attr)===val))}
 function pickSido(s,quiet){
-  Object.assign(st,{s,g:null,d:null,t:null,q:'',near:null});$('#q').value='';
+  Object.assign(st,{s,g:null,t:null,q:'',near:null});$('#q').value='';
   mark('#sido','data-s',s);
   const c={};H.filter(h=>h.s===s).forEach(h=>{const g=h.g||s;c[g]=(c[g]||0)+1});
   const gs=Object.keys(c).sort((a,b)=>a.localeCompare(b,'ko'));
@@ -860,10 +861,10 @@ function pickSido(s,quiet){
   $('#sgg').innerHTML=`<button class="pick" data-g="" aria-pressed="false">전체<small>${gs.reduce((a,g)=>a+c[g],0)}곳</small></button>`+gs.map(g=>`<button class="pick" data-g="${esc(g)}" aria-pressed="false">${esc(g)}<small>${c[g]}곳</small></button>`).join('');
   $('#sgg').onclick=e=>{const b=e.target.closest('[data-g]');if(b)pickSgg(b.dataset.g)};
   $('#sggBox').hidden=false;$('#res').hidden=true;
-  if(mapOn){placeMap(false);const SL=H.filter(h=>h.s===s);showMap(SL,s+' 위탁병원 '+SL.length+'곳',false)}
+  if(mapOn){placeMap(false);topMap()}
   if(!quiet)$('#sggBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function pickSgg(g){st.g=g;st.d=null;st.t=null;st.more=false;mark('#sgg','data-g',g);ls.set('last',JSON.stringify({s:st.s,g}));showResults()}
+function pickSgg(g){st.g=g;st.t=null;st.more=false;mark('#sgg','data-g',g);ls.set('last',JSON.stringify({s:st.s,g}));showResults()}
 
 let map=null,layer=null,cur=[],selM=null;
 const rz=()=>{const z=map&&map._loaded?map.getZoom():7;return z<8?4.5:z<10?6:z<13?8:10};
@@ -884,7 +885,18 @@ function drawBase(){
   }).catch(()=>{});
 }
 let mapOn=false;
-function placeMap(inRes){const box=$('#mapBox');if(inRes)$('#res').insertBefore(box,$('#deptLabel'));else $('#mapTop').after(box);$('#mapTitle').hidden=inRes}
+function placeMap(inRes){const box=$('#mapBox');if(inRes)$('#res').insertBefore(box,$('#deptLabel'));else $('#mapTop').after(box);$('#mapTitle').hidden=inRes;$('#mapDeptBox').hidden=inRes}
+const dsort=dc=>(a,b)=>(DORD.indexOf(a)+99)%99-(DORD.indexOf(b)+99)%99||dc[b]-dc[a];
+function topMap(){
+  const sc=H.filter(h=>!st.s||h.s===st.s);
+  const dc={};sc.forEach(h=>(h.d||[]).forEach(d=>dc[d]=(dc[d]||0)+1));
+  const ds=Object.keys(dc).sort(dsort(dc));
+  const many=ds.length>11&&!st.mmore&&ds.indexOf(st.d)<10;
+  $('#mapDepts').innerHTML=`<button class="chip" data-md="" aria-pressed="${!st.d}">모든 과</button>`+(many?ds.slice(0,10):ds).map(d=>`<button class="chip" data-md="${esc(d)}" aria-pressed="${st.d===d}">${esc(DLABEL[d]||d)} ${dc[d]}</button>`).join('')+(many?`<button class="chip" data-mmore="1" aria-pressed="false">다른 과 더 보기 +${ds.length-10}</button>`:'');
+  $('#mapDepts').onclick=e=>{if(e.target.closest('[data-mmore]')){st.mmore=true;topMap();return}const x=e.target.closest('[data-md]');if(x){st.d=x.dataset.md||null;topMap()}};
+  const LL=st.d?sc.filter(h=>(h.d||[]).includes(st.d)):sc;
+  showMap(LL,(st.s||'전국')+(st.d?' '+(DLABEL[st.d]||st.d):'')+' 위탁병원 '+LL.filter(h=>h.y).length.toLocaleString()+'곳',false);
+}
 const KAKAO_KEY='1c000386a912c6823a19ef39cee3bff5';
 let engine=null,engineP=null;
 function pickEngine(){
@@ -946,7 +958,7 @@ function lfRender(pts){
     else if(pts.length===1)map.setView([pts[0].y,pts[0].x],13);
     else map.setView([36.0,127.8],7)},60);
 }
-$('#allMap').onclick=()=>{mapOn=true;placeMap(false);$('#toMap').hidden=true;showMap(H,'전국 위탁병원 '+H.filter(h=>h.y).length.toLocaleString()+'곳')};
+$('#allMap').onclick=()=>{mapOn=true;Object.assign(st,{s:null,g:null,d:null,t:null,q:''});mark('#sido','data-s','');$('#sggBox').hidden=true;$('#res').hidden=true;placeMap(false);$('#toMap').hidden=true;topMap();$('#mapBox').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#mapClose').onclick=()=>{mapOn=false;$('#mapBox').hidden=true;$('#toMap').hidden=!cur.some(h=>h.y)};
 $('#toMap').onclick=()=>{mapOn=true;placeMap(true);$('#toMap').hidden=true;showMap(cur,$('#resTitle').textContent)};
 $('#sf').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;Object.assign(st,{q,s:null,g:null,d:null,t:null,near:null});mark('#sido','data-s','');$('#sggBox').hidden=true;showResults()};
