@@ -785,7 +785,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="mapTop" hidden></div>
   <section id="mapBox" hidden>
     <div class="head"><h2 id="mapTitle">지도</h2><button class="home" id="mapClose" type="button">지도 닫기</button></div>
-    <div id="mapDeptBox"><p class="label">어느 과를 지도에서 볼까요?</p><div class="chips" id="mapDepts"></div></div>
+    <div id="mapDeptBox"><p class="label" id="mapLabel"></p><div class="chips" id="mapDepts"></div></div>
     <div id="map" role="application" aria-label="위탁병원 지도" style="margin-top:.7rem"></div>
     <p class="maphint">손가락 두 개로 벌리거나 + 버튼을 누르면 크게 보여요. 병원 표시를 누르면 병원 정보가 아래에 나와요.</p>
     <p class="warn" id="tileWarn" hidden>골목길·건물까지 나오는 상세 지도는 공개 주소에 올리면 함께 보여요.</p>
@@ -888,14 +888,22 @@ let mapOn=false;
 function placeMap(inRes){const box=$('#mapBox');if(inRes)$('#res').insertBefore(box,$('#deptLabel'));else $('#mapTop').after(box);$('#mapTitle').hidden=inRes;$('#mapDeptBox').hidden=inRes}
 const dsort=dc=>(a,b)=>(DORD.indexOf(a)+99)%99-(DORD.indexOf(b)+99)%99||dc[b]-dc[a];
 function topMap(){
-  const sc=H.filter(h=>!st.s||h.s===st.s);
+  if(!st.s){
+    st.d=null;$('#mapLabel').textContent='먼저 지역을 고르세요';
+    const c={};H.forEach(h=>c[h.s]=(c[h.s]||0)+1);
+    $('#mapDepts').innerHTML=SIDO.filter(x=>c[x]).map(x=>`<button class="chip" data-ms="${esc(x)}" aria-pressed="false">${esc(x)} ${c[x]}</button>`).join('');
+    $('#mapDepts').onclick=e=>{const x=e.target.closest('[data-ms]');if(x)pickSido(x.dataset.ms,true)};
+    showMap(H,'전국 위탁병원 '+H.filter(h=>h.y).length.toLocaleString()+'곳',false);return;
+  }
+  $('#mapLabel').textContent=st.s+'에서 어느 과를 볼까요?';
+  const sc=H.filter(h=>h.s===st.s);
   const dc={};sc.forEach(h=>(h.d||[]).forEach(d=>dc[d]=(dc[d]||0)+1));
   const ds=Object.keys(dc).sort(dsort(dc));
   const many=ds.length>11&&!st.mmore&&ds.indexOf(st.d)<10;
-  $('#mapDepts').innerHTML=`<button class="chip" data-md="" aria-pressed="${!st.d}">모든 과</button>`+(many?ds.slice(0,10):ds).map(d=>`<button class="chip" data-md="${esc(d)}" aria-pressed="${st.d===d}">${esc(DLABEL[d]||d)} ${dc[d]}</button>`).join('')+(many?`<button class="chip" data-mmore="1" aria-pressed="false">다른 과 더 보기 +${ds.length-10}</button>`:'');
-  $('#mapDepts').onclick=e=>{if(e.target.closest('[data-mmore]')){st.mmore=true;topMap();return}const x=e.target.closest('[data-md]');if(x){st.d=x.dataset.md||null;topMap()}};
+  $('#mapDepts').innerHTML=`<button class="chip" data-back="1" aria-pressed="false">← 다른 지역</button><button class="chip" data-md="" aria-pressed="${!st.d}">모든 과</button>`+(many?ds.slice(0,10):ds).map(d=>`<button class="chip" data-md="${esc(d)}" aria-pressed="${st.d===d}">${esc(DLABEL[d]||d)} ${dc[d]}</button>`).join('')+(many?`<button class="chip" data-mmore="1" aria-pressed="false">다른 과 더 보기 +${ds.length-10}</button>`:'');
+  $('#mapDepts').onclick=e=>{if(e.target.closest('[data-back]')){Object.assign(st,{s:null,g:null,d:null,t:null});mark('#sido','data-s','');$('#sggBox').hidden=true;$('#res').hidden=true;topMap();return}if(e.target.closest('[data-mmore]')){st.mmore=true;topMap();return}const x=e.target.closest('[data-md]');if(x){st.d=x.dataset.md||null;topMap()}};
   const LL=st.d?sc.filter(h=>(h.d||[]).includes(st.d)):sc;
-  showMap(LL,(st.s||'전국')+(st.d?' '+(DLABEL[st.d]||st.d):'')+' 위탁병원 '+LL.filter(h=>h.y).length.toLocaleString()+'곳',false);
+  showMap(LL,st.s+(st.d?' '+(DLABEL[st.d]||st.d):'')+' 위탁병원 '+LL.filter(h=>h.y).length.toLocaleString()+'곳',false);
 }
 const KAKAO_KEY='1c000386a912c6823a19ef39cee3bff5';
 let engine=null,engineP=null;
